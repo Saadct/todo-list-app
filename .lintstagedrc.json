@@ -1,0 +1,6 @@
+{
+  "*.{ts,tsx}": ["npx eslint --fix", "npx prettier --write"],
+  "*.{html,htm}": ["npx prettier --write"],
+  "*.{css,scss,sass,less}": ["npx prettier --write"],
+  "*.{json,js,jsx}": ["npx prettier --write"]
+}
