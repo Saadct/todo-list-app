@@ -9,6 +9,7 @@ export class AuthService {
     {
       id: 1,
       email: 'admin@example.com',
+      name: 'admin example',
       password: 'admin123', // En production, ce serait hashé
       role: 'admin',
       createdAt: new Date('2024-01-01'),
@@ -16,6 +17,7 @@ export class AuthService {
     {
       id: 2,
       email: 'user@example.com',
+      name: 'user example',
       password: 'user123',
       role: 'user',
       createdAt: new Date('2024-01-02'),
@@ -43,6 +45,7 @@ export class AuthService {
     if (user) {
       this.currentUser.set(user);
       console.log('✅ Service: Connexion réussie pour:', user.email);
+      console.log('🔄 Service: Signal currentUser mis à jour:', this.currentUser());
       return { success: true, user };
     } else {
       console.log('❌ Service: Échec de connexion pour:', credentials.email);
@@ -72,6 +75,7 @@ export class AuthService {
     const newUser: User = {
       id: Date.now(),
       email: userData.email,
+      name: userData.name,
       password: userData.password,
       role: 'user',
       createdAt: new Date(),
@@ -81,6 +85,7 @@ export class AuthService {
     this.currentUser.set(newUser);
 
     console.log('✅ Service: Inscription réussie pour:', newUser.email);
+    console.log('🔄 Service: Signal currentUser mis à jour:', this.currentUser());
     return { success: true, user: newUser };
   }
 
@@ -90,6 +95,7 @@ export class AuthService {
     await this.delay(200);
     this.currentUser.set(null);
     console.log('✅ Service: Déconnexion réussie');
+    console.log('🔄 Service: Signal currentUser mis à jour:', this.currentUser());
   }
 
   // GET - Vérifier si l'utilisateur est connecté
@@ -121,5 +127,26 @@ export class AuthService {
       ...user,
       password: '***', // Masquer les mots de passe
     }));
+  }
+
+  // DELETE - Supprimer un utilisateur (admin seulement)
+  async deleteUser(userId: number): Promise<{ success: boolean; error?: string }> {
+    console.log('🔄 Service: Suppression de ltilisateur...', userId);
+    await this.delay(300);
+
+    if (!this.isAdmin()) {
+      console.log('❌ Service: Accès non autorisé');
+      return { success: false, error: 'Accès non autorisé' };
+    }
+
+    const users = this.users();
+    if (!users.some(u => u.id === userId)) {
+      console.log('❌ Service: Utilisateur non trouvé');
+      return { success: false, error: 'Utilisateur non trouvé' };
+    }
+
+    this.users.set(users.filter(u => u.id !== userId));
+    console.log('✅ Service: Utilisateur supprimé', userId);
+    return { success: true };
   }
 }
